@@ -462,6 +462,21 @@ pageTest('when a bucket label is pressed, expect its details and tasks', async (
   assert.deepEqual(page.errors.filter((text) => !text.includes('400')), []);
 });
 
+pageTest('when a button is pressed before the board catches up with a save, expect the press to count', async ({ page }) => {
+  await page.click('[data-focus="bucket-of-1"]');
+  await page.waitFor(has, '#panel[open]', 'Draw the plot map');
+  await page.evaluate(() => {
+    const send = window.fetch;
+    window.fetch = (url, options) => (url === '/api/board' ? new Promise(() => {}) : send(url, options));
+  });
+  await page.click('[data-action="add-milestone"]');
+  await page.evaluate(setField, inField('milestones', '.milestone-label'), 'Beds built');
+  await page.waitFor(() => document.querySelector('[data-name="milestones"]').dataset.saved === 'true');
+  await page.click('[data-action="archive"]');
+  await page.waitFor(has, '#panel', 'open tasks first.');
+  assert.equal(await page.evaluate(valueOf, inField('milestones', '.milestone-label')), 'Beds built');
+});
+
 // ---- filter ----
 
 pageTest('when text matches an archived card, expect it under Archived', async ({ page, server }) => {

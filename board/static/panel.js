@@ -40,12 +40,15 @@ export function field(name, label, { control, value, save, hint, passive = false
   node.append(errorLine);
 
   let changed = false;
+  let savedOver = null; // the board that was showing when this field was last saved
   // A half-typed date or number sends no input event and reads as empty, so the browser has to be asked.
   const isHalfTyped = () => [...node.querySelectorAll('input')].some((one) => one.validity.badInput);
   const made = {
     name, node, control, value, passive, saves: Boolean(save), commit,
     get unsaved() { return changed || (!passive && isHalfTyped()); },
-    set unsaved(isUnsaved) { changed = isUnsaved; }
+    set unsaved(isUnsaved) { changed = isUnsaved; },
+    /** Whether the board still has the value from before the last save, which must not replace the new one. */
+    get isAhead() { return savedOver !== null && savedOver === board; }
   };
   let saving = Promise.resolve();
 
@@ -76,6 +79,7 @@ export function field(name, label, { control, value, save, hint, passive = false
       }
       showError('', false);
       node.dataset.saved = 'true';
+      savedOver = board;
       made.unsaved = control.get() !== sent; // something more was typed while it was saving
       if (!open?.fields.some((one) => one.unsaved)) byId('panel-question').hidden = true;
       await load();
@@ -176,7 +180,7 @@ function refreshFields() {
   if (!open) return;
   const byName = (pick) => Object.fromEntries(open.fields.map((made) => [made.name, pick(made)]));
   const busy = open.fields
-    .filter((made) => made.unsaved || !made.saves || made.node.contains(document.activeElement))
+    .filter((made) => made.unsaved || made.isAhead || !made.saves || made.node.contains(document.activeElement))
     .map((made) => made.name);
   const incoming = byName((made) => made.value(board));
   fieldsToRefresh(byName((made) => made.control.get()), incoming, busy).forEach((name) => {
