@@ -85,7 +85,7 @@ input, select, textarea, button {
 }
 input[type="checkbox"] { accent-color: var(--accent); }
 button { cursor: pointer; }
-button:disabled { opacity: .6; cursor: default; }
+button:is(:disabled, [aria-disabled="true"]) { opacity: .6; cursor: default; }
 button.primary { border-color: var(--accent); color: var(--accent); }
 button.link {
   padding: 0;

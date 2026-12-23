@@ -388,6 +388,60 @@ pageTest("when Use Jira's is pressed, expect Jira's value and later refreshes to
   await page.waitFor(boardHas, 'Order bulbs');
 });
 
+/** Change a title Jira supplies, then focus the button that hands it back. */
+async function focusUseJira(page, server) {
+  server.refresh(jira([ORDER_SEEDS, PLOT_MAP]));
+  await page.waitFor(async () => (await (await fetch('/api/board')).json()).refresh.good);
+  await openTask(page, 1);
+  await page.evaluate(setField, inField('title'), 'My words');
+  await page.waitFor(has, '#panel', 'Jira has: Order seeds');
+  await page.evaluate(focus, '[data-action="use-jira-title"]');
+}
+const titleIs = (selector, wanted) => document.querySelector(selector).value === wanted;
+
+pageTest("when the board is checked again just as Use Jira's finishes, expect the focus on the field", async ({ page, server }) => {
+  await focusUseJira(page, server);
+  await page.evaluate(() => {
+    const send = window.fetch;
+    let saved = false;
+    window.fetch = async (url, options) => {
+      const response = await send(url, options);
+      if (options?.method === 'POST') saved = true;
+      else if (saved && url === '/api/board') {
+        // The first look after the save is overtaken by a second, which takes longer.
+        window.fetch = async (...request) => {
+          const later = await send(...request);
+          await new Promise((resolve) => { setTimeout(resolve, 300); });
+          return later;
+        };
+        document.dispatchEvent(new Event('visibilitychange'));
+      }
+      return response;
+    };
+  });
+  await page.press('Enter');
+  await page.waitFor(titleIs, inField('title'), 'Order seeds');
+  await pause(200);
+  assert.equal(await page.evaluate(focusedField), 'title');
+});
+
+pageTest("when Use Jira's finishes before the browser redraws, expect the focus on the field", async ({ page, server }) => {
+  await focusUseJira(page, server);
+  await page.evaluate(() => {
+    window.fetch = async (url, { method = 'GET', headers = {}, body } = {}) => {
+      const request = new XMLHttpRequest();
+      request.open(method, url, false); // holds up the page, so nothing is drawn until the answer is in
+      Object.entries(headers).forEach(([name, value]) => request.setRequestHeader(name, value));
+      request.send(body);
+      return { ok: request.status < 300, status: request.status, json: async () => JSON.parse(request.responseText) };
+    };
+  });
+  await page.press('Enter');
+  await page.waitFor(titleIs, inField('title'), 'Order seeds');
+  await pause(200);
+  assert.equal(await page.evaluate(focusedField), 'title');
+});
+
 pageTest('when Jira failed, expect the reason and the time of the last good read', async ({ page, server }) => {
   await server.post('api/buckets', { kind: 'goal', title: 'Work' });
   await server.post('api/buckets/goal-work', { changes: { tasksIn: 'jira' } });

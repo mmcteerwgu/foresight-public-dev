@@ -111,14 +111,15 @@ export function action(name, text, run, { when = () => true, about, label } = {}
   const node = element('div', 'action');
   const errorLine = element('p', 'field-error');
   errorLine.setAttribute('role', 'alert');
+  // Not `disabled`, which would drop the focus.
+  const setRunning = (running) => trigger.setAttribute('aria-disabled', running);
   const trigger = button('', async () => {
-    trigger.disabled = true;
+    if (trigger.ariaDisabled === 'true') return;
+    setRunning(true);
     const { saved, message } = await run(board);
-    trigger.disabled = false;
+    setRunning(false);
     errorLine.textContent = saved ? '' : message;
     if (saved) await load();
-    // Disabling the button dropped the focus, and the panel may have been rebuilt since.
-    if (open && document.activeElement === document.body) focusAction(name);
   });
   trigger.dataset.action = name;
   if (label) trigger.setAttribute('aria-label', label);
@@ -205,15 +206,14 @@ function focusKeeper() {
 export function refreshPanel(newBoard) {
   board = newBoard;
   if (!open) return;
+  const restoreFocus = focusKeeper();
   // A rebuild would lose unsaved text, so it waits until there is none.
-  if (open.spec.shape?.(board) !== open.shape && !open.fields.some((made) => made.unsaved)) {
-    const restoreFocus = focusKeeper();
-    build();
-    restoreFocus();
-  }
+  const rebuilds = open.spec.shape?.(board) !== open.shape && !open.fields.some((made) => made.unsaved);
+  if (rebuilds) build();
   byId('panel-title').textContent = open.spec.title(board);
   open.live.forEach((part) => part.update());
-  refreshFields();
+  refreshFields(); // before the focus moves, because a field with the focus is left alone
+  if (rebuilds || document.activeElement.closest('[hidden]')) restoreFocus();
 }
 
 /**
