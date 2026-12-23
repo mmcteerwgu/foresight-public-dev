@@ -371,5 +371,12 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual({t["columnId"] for t in board["tasks"]}, {c["id"] for c in board["columns"]})
 
 
+
+class StartTest(unittest.TestCase):
+    def test_when_the_server_takes_its_port_expect_no_network_name_lookup(self):
+        with mock.patch("socket.getfqdn", side_effect=AssertionError("looked up a name")):
+            board_server.BoardServer(0).server_close()
+
+
 if __name__ == "__main__":
     unittest.main()

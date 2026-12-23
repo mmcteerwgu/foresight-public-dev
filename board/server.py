@@ -16,6 +16,7 @@ from datetime import date
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 from types import MappingProxyType, NoneType
 
 import demo as demo_data
@@ -82,6 +83,12 @@ class BoardServer(ThreadingHTTPServer):
         self.token = secrets.token_urlsafe(32)
         self.start_id = secrets.token_hex(8)
         self.hosts = {f"localhost:{self.server_port}", f"{LOOPBACK}:{self.server_port}"}
+
+    def server_bind(self):
+        # HTTPServer also looks up this computer's network name, which nothing here uses and which
+        # can hold up the start for half a minute.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
     def attach(self, store: Store, keeper: Safekeeper, goals_dir: Path, inbox: Inbox):
         self.store = store
