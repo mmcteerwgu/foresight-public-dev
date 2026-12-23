@@ -38,3 +38,7 @@ Your tasks stay in `board/data/`, `foresight-data.json`, `inbox/` and `goals/`. 
 - `board/` server, storage, page and tests
 - `foresight-refresh.md`, `foresight-capture.md` what the scheduled runs do
 - `docs/adr/` design decisions
+
+## License
+
+MIT. See `LICENSE`.
