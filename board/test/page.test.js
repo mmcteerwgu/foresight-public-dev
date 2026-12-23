@@ -94,6 +94,19 @@ pageTest('when a different board starts on the same port, expect no save into it
   assert.equal((await server.board()).tasks.find((task) => task.id === 2).notes, '');
 });
 
+pageTest('when the page sees the different board before a save, expect a message and no save', async ({ page, server }) => {
+  await openTask(page, 2);
+  await page.evaluate(focus, inField('notes', 'textarea'));
+  await page.type('For the demo');
+  await server.stop();
+  await server.start({ demo: false });
+  await page.comeBack();
+  await page.waitFor(has, '#messages', 'A different board is open here now. Reload the page to see it.');
+  await page.press('Tab');
+  await page.waitFor(has, inField('notes', '.field-error'), 'Reload the page and try again.');
+  assert.equal((await server.board()).tasks.find((task) => task.id === 2).notes, '');
+});
+
 pageTest('when a backup with the same rev is restored, expect the page to show it', async ({ page, server }) => {
   await server.stop();
   execFileSync('python3', ['-c', 'import sqlite3, sys\nwith sqlite3.connect(sys.argv[1]) as db: '

@@ -46,6 +46,11 @@ export async function load() {
     const board = await response.json();
     await pressEnded();
     if (thisLoad !== latestLoad) return; // a newer load is on its way
+    // Drawing another board here would let text typed for this one be saved into it.
+    if (drawnDemo !== null && board.demo !== drawnDemo) {
+      showMessages(['A different board is open here now. Reload the page to see it.']);
+      return;
+    }
     // The day is part of it, because old Done cards leave the board at midnight.
     const version = JSON.stringify([board.start, board.rev, board.demo, board.warnings, localDay(Date.now())]);
     if (version !== drawnVersion) {
