@@ -8,7 +8,9 @@ import path from 'node:path';
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const SERVER = path.join(import.meta.dirname, '..', 'server.py');
 const PRESS_MS = 80; // how long a person holds the mouse button down
-const WAIT_MS = Number(process.env.WAIT_MS || 8000);
+// The server looks in inbox/ every 3 seconds and the page asks for changes every 3, so up to 6 is normal.
+// The rest is room for a busy CI machine. A wait ends as soon as its condition is true.
+const WAIT_MS = Number(process.env.WAIT_MS || 20000);
 const MODIFIERS = { Alt: 1, Control: 2, Meta: 4, Shift: 8 };
 const KEY_CODES = {
   Enter: 13, Escape: 27, Tab: 9, Backspace: 8, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40
