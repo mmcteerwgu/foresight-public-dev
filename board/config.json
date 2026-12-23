@@ -1,0 +1,8 @@
+{
+  "port": 23732,
+  "jiraSite": "https://example.atlassian.net",
+  "sourceHosts": ["outlook.office365.com", "teams.microsoft.com",
+                  "example-my.sharepoint.com", "example.sharepoint.com"],
+  "refresh": {"times": ["07:09", "11:09", "14:09", "16:09"], "zone": "America/Denver"},
+  "capture": {"times": ["07:19", "11:19", "14:19", "16:19"]}
+}

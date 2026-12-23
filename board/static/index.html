@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="foresight-token" content="{{TOKEN}}">
+<title>Foresight</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<header>
+  <h1>Foresight</h1>
+  <p id="status"></p>
+  <div class="header-buttons">
+    <button type="button" id="add-bucket-button">+ Goal or project</button>
+    <button type="button" id="settings-button">Settings</button>
+  </div>
+</header>
+<p id="refresh-problem" role="status"></p>
+<div id="messages" role="status"></div>
+<div id="notices" role="status"></div>
+<form id="add-form" class="bar" hidden>
+  <label class="wide">New task <input id="add-title" name="title" required maxlength="500" autocomplete="off"></label>
+  <label>Goal or project <select id="add-bucket" name="bucket"></select></label>
+  <label>Column <select id="add-column" name="column"></select></label>
+  <button class="primary">Add task</button>
+</form>
+<div id="save-error" role="alert"></div>
+<p id="no-buckets" hidden>No goals or projects yet. Add one to start adding tasks.</p>
+<form id="filter-form" class="bar" role="search">
+  <input id="filter-text" type="search" aria-label="Filter by text" placeholder="Filter" autocomplete="off">
+  <select id="filter-bucket" aria-label="Filter by goal or project"></select>
+  <select id="filter-epic" aria-label="Filter by epic"></select>
+  <button type="button" id="filter-clear" hidden>Clear filter</button>
+</form>
+<section id="tray" aria-labelledby="tray-title" hidden>
+  <h2 id="tray-title">Needs your OK</h2>
+  <ul id="tray-list"></ul>
+</section>
+<main>
+  <div id="board"></div>
+  <section id="archived" hidden></section>
+</main>
+<p id="moved" class="unseen" role="status"></p>
+<dialog id="panel" aria-labelledby="panel-title">
+  <div class="panel-top">
+    <h2 id="panel-title" tabindex="-1"></h2>
+    <button type="button" id="panel-close">Close</button>
+  </div>
+  <div id="panel-question" role="alert" hidden>
+    <p>Discard the unsaved change?</p>
+    <button type="button" id="discard">Discard</button>
+    <button type="button" id="keep-editing">Keep editing</button>
+  </div>
+  <div id="panel-body"></div>
+</dialog>
+</body>
+</html>
