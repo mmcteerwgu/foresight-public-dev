@@ -295,6 +295,18 @@ pageTest('when another card is clicked right after typing, expect the text saved
   assert.equal((await server.board()).tasks.find((task) => task.id === 2).notes, 'Kept');
 });
 
+pageTest('when the mouse moves just before another card is clicked, expect that card open', async ({ page }) => {
+  await openTask(page, 2);
+  await page.evaluate(focus, inField('notes', 'textarea'));
+  await page.type('Kept');
+  // The move's timer is still waiting when the press starts, and the save redraws the board during the press.
+  await page.evaluate(() => window.addEventListener('pointerdown', () => {
+    document.dispatchEvent(new PointerEvent('pointermove', { buttons: 0 }));
+  }, { capture: true, once: true }));
+  await page.click(card(5));
+  await page.waitFor(has, '#panel-title', 'Sort the hand tools');
+});
+
 pageTest('when more is typed during a slow save, expect it kept as unsaved', async ({ page }) => {
   await openTask(page, 2);
   await page.slowSaves(500);

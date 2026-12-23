@@ -24,7 +24,8 @@ let release = null;
 let released = Promise.resolve();
 
 function endPress() {
-  setTimeout(() => release?.()); // after the click that follows
+  const endThis = release; // the next press may start before the timer runs, and must not be ended by it
+  setTimeout(() => endThis?.()); // after the click that follows
 }
 document.addEventListener('pointerdown', () => {
   release?.();
